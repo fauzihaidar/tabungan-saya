@@ -41,6 +41,10 @@ td.a,th.a{text-align:right}.p{color:var(--in);font-weight:700}.m{color:var(--out
 .er td{white-space:normal;background:var(--bg2)}.eb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 small,.note{color:var(--mut);font-size:.85rem}
 #login{min-height:80vh;display:grid;place-content:center;text-align:center;gap:12px;padding:16px}
+#forms[data-f="in"] .fout,#forms[data-f="out"] .fin{display:none}
+#ft1.on{background:linear-gradient(135deg,#14946a,#35c28e);color:#fff}#ft2.on{background:linear-gradient(135deg,#e0553b,#f58a6e);color:#fff}
+.pg{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.pg button{padding:8px 14px}.pg button:disabled{opacity:.4;cursor:default}.pg span{color:var(--mut);font-size:.9rem}
+.rhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}.rhd h2{margin:0}.rl{padding:6px 12px;font-size:.85rem}
 #login h1{justify-content:center;font-size:2rem}
 #login .card{min-width:min(340px,86vw)}.hide{display:none!important}
 </style></head><body><div id="root"></div><template id="tpl">
@@ -53,14 +57,19 @@ small,.note{color:var(--mut);font-size:.85rem}
 <div class="seg" id="who"><button id="w1" class="on"></button><button id="w2"></button></div><section class="card hero"><div class="lbl">Saldo tabungan</div><div id="bal" class="big"></div>
 <div class="two"><div>Total pemasukan<b id="tin"></b></div><div>Total pengeluaran<b id="tout"></b></div></div></section>
 <section class="card bar"><label>Periode<select id="per"></select></label><button id="pdf"></button></section>
-<div id="forms">
-<section class="card"><h2 id="hi">Catat pemasukan</h2><div class="f"><label>Tanggal<input type="date" id="di"></label><label>Jumlah (Rp)<input id="ai" inputmode="numeric" placeholder="0"></label><label>Keterangan<input id="ki" placeholder="Contoh: gaji"></label><button class="in" id="si">Simpan</button></div><div class="msg" id="mi"></div></section>
-<section class="card"><h2 id="ho">Catat pengeluaran</h2><div class="f"><label>Tanggal<input type="date" id="do"></label><label>Jumlah (Rp)<input id="ao" inputmode="numeric" placeholder="0"></label><label>Keterangan<input id="ko" placeholder="Contoh: belanja"></label><button class="out" id="so">Simpan</button></div><div class="msg" id="mo"></div></section>
+<div id="forms" data-f="in"><div class="seg" id="fseg"><button id="ft1" class="on">Pemasukan</button><button id="ft2">Pengeluaran</button></div>
+<section class="card fin"><h2 id="hi">Catat pemasukan</h2><div class="f"><label>Tanggal<input type="date" id="di"></label><label>Jumlah (Rp)<input id="ai" inputmode="numeric" placeholder="0"></label><label>Keterangan<input id="ki" placeholder="Contoh: gaji"></label><button class="in" id="si">Simpan</button></div><div class="msg" id="mi"></div></section>
+<section class="card fout"><h2 id="ho">Catat pengeluaran</h2><div class="f"><label>Tanggal<input type="date" id="do"></label><label>Jumlah (Rp)<input id="ao" inputmode="numeric" placeholder="0"></label><label>Keterangan<input id="ko" placeholder="Contoh: belanja"></label><button class="out" id="so">Simpan</button></div><div class="msg" id="mo"></div></section>
 </div>
-<section class="card"><h2>Riwayat</h2>
+<section class="card"><h2 id="rh">Riwayat</h2>
 <div class="tabs"><button data-t="all" class="on">Semua</button><button data-t="in">Pemasukan</button><button data-t="out">Pengeluaran</button></div>
-<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="a">Jumlah</th><th class="adm">Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="a">Jumlah</th><th class="adm">Action</th></tr></thead><tbody id="rows"></tbody></table></div><div id="pg" class="pg hide"></div>
 <div class="msg" id="hmsg"></div><p class="note" id="st"></p></section>
+<section class="card" id="rep"><h2>Report 3 bulan terakhir</h2>
+<div class="scroll"><table><thead><tr><th>Bulan</th><th class="a">Masuk</th><th class="a">Keluar</th><th class="a">Selisih</th><th></th></tr></thead><tbody id="rrows"></tbody></table></div>
+<p class="note">Menampilkan 3 bulan sebelum bulan ini. Bulan yang lebih lama tetap tersimpan: pilih di Periode lalu Unduh PDF.</p>
+<div id="rdet" class="hide"><div class="rhd"><h2 id="rdh"></h2><button id="rclose" class="ghost">Tutup</button></div>
+<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="a">Jumlah</th><th class="adm">Action</th></tr></thead><tbody id="rdrows"></tbody></table></div><div id="rpg" class="pg hide"></div></div></section>
 <section class="card adm" id="set"><h2>Pengaturan admin</h2><div class="f"><label>Nama pemilik 1<input id="nm"></label><label>Nama pemilik 2<input id="nm2"></label><button id="bn" class="ghost">Simpan nama</button><div class="msg" id="mn"></div>
 <label>PIN baru<input id="np" type="password" autocomplete="off" placeholder="Huruf atau angka, min. 4"></label><button id="bq" class="ghost">Ganti PIN</button><div class="msg" id="mq"></div>
 <h2 style="margin-top:8px">Cadangan data</h2><button id="bx" class="ghost">Ekspor cadangan (JSON)</button><div class="msg" id="mx"></div><label>Pulihkan dari cadangan<textarea id="im" rows="4" placeholder="Tempel isi berkas cadangan (JSON) di sini"></textarea></label><button id="bi" class="ghost">Pulihkan</button><div class="msg" id="mi2"></div><p class="note">Transaksi yang sudah ada tidak digandakan. PIN tidak ikut diekspor.</p></div></section>
@@ -73,7 +82,7 @@ let D={owner:'Fauzi',owner2:'Ayu',tx:[]},db=null,ready=false,who='1';
 try{who=sessionStorage.getItem('who')==='2'?'2':'1'}catch(e){}
 const cur=()=>who==='2'?D.owner2:D.owner,mine=x=>(x.w||'1')===who;
 let role=null;try{role=sessionStorage.getItem('role')}catch(e){}
-let per='all',tab='all',pend=null,editId=null,draft=null;
+let per='all',tab='all',pend=null,editId=null,draft=null,page=1,rm=null,rpage=1;const PG=10,cm=()=>today().slice(0,7),pm=()=>[1,2,3].map(i=>{const t=new Date(+cm().slice(0,4),+cm().slice(5)-1-i,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')});
 const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const mname=k=>BLN[+k.slice(5,7)-1]+' '+k.slice(0,4);
 const rp=n=>(n<0?'−Rp ':'Rp ')+Math.abs(n).toLocaleString('id-ID');
@@ -110,35 +119,54 @@ async function add(t){
 }
 function startEdit(id){
   const x=D.tx.find(y=>y.id===id);if(!x)return;
-  editId=id;pend=null;draft={d:x.d,a:x.a.toLocaleString('id-ID'),k:x.k};list();if($('ea'))$('ea').focus()
+  editId=id;pend=null;draft={d:x.d,a:x.a.toLocaleString('id-ID'),k:x.k};lists();if($('ea'))$('ea').focus()
 }
 async function saveEdit(){
   const id=editId,a=digits(draft.a),d=draft.d||'';
   if(a<=0){show('me','Isi jumlah lebih dari 0 dulu');return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){show('me','Isi tanggal dulu');return}
   const k=draft.k.trim();
-  if(await wr('me',x=>{const y=x.tx.find(z=>z.id===id);if(!y)throw{code:'no-tx'};y.d=d;y.a=a;y.k=k||(y.t==='in'?'Pemasukan':'Pengeluaran')})){editId=null;draft=null;list();show('hmsg','Perubahan tersimpan.',true)}
+  if(await wr('me',x=>{const y=x.tx.find(z=>z.id===id);if(!y)throw{code:'no-tx'};y.d=d;y.a=a;y.k=k||(y.t==='in'?'Pemasukan':'Pengeluaran')})){editId=null;draft=null;lists();show('hmsg','Perubahan tersimpan.',true)}
 }
 async function del(id){
-  if(pend!==id){pend=id;editId=null;draft=null;list();return}
-  pend=null;await wr('hmsg',x=>{x.tx=x.tx.filter(y=>y.id!==id)});list();
+  if(pend!==id){pend=id;editId=null;draft=null;lists();return}
+  pend=null;await wr('hmsg',x=>{x.tx=x.tx.filter(y=>y.id!==id)});lists();
 }
 const filt=()=>D.tx.filter(x=>mine(x)&&(per==='all'||x.d.slice(0,7)===per));
 const sum=(a,t)=>a.filter(x=>x.t===t).reduce((s,x)=>s+x.a,0);
+const T='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+const E='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+const trow=(x,adm)=>x.id===editId&&adm?'<tr class="er"><td colspan="4"><div class="f"><label>Tanggal<input type="date" id="ed"></label><label>Jumlah (Rp)<input id="ea" inputmode="numeric"></label><label>Keterangan<input id="ek"></label><div class="eb"><button id="es" class="in">Simpan</button><button id="ec" class="ghost">Batal</button></div><div class="msg" id="me"></div></div></td></tr>':'<tr><td>'+dfmt(x.d)+'</td><td class="k">'+esc(x.k)+'</td><td class="a '+(x.t==='in'?'p':'m')+'">'+(x.t==='in'?'+':'−')+rp(x.a)+'</td>'+(adm?'<td class="actc"><div class="act"><button class="edt" data-id="'+x.id+'" aria-label="Edit">'+E+'</button><button class="del'+(pend===x.id?' q':'')+'" data-id="'+x.id+'" aria-label="Hapus">'+(pend===x.id?'Yakin hapus?':T)+'</button></div></td>':'<td></td>')+'</tr>';
+function pager(id,p,n,on){const e=$(id);e.classList.toggle('hide',n<=1);e.innerHTML=n>1?'<button class="ghost" data-pg="prev"'+(p<=1?' disabled':'')+'>‹ Sebelumnya</button><span>Halaman '+p+' dari '+n+'</span><button class="ghost" data-pg="next"'+(p>=n?' disabled':'')+'>Berikutnya ›</button>':''}
+function fillEdit(){if(editId&&draft&&$('ed')){$('ed').value=draft.d;$('ea').value=draft.a;$('ek').value=draft.k}}
 function list(){
   const adm=role==='admin';
-  let a=filt().filter(x=>tab==='all'||x.t===tab).sort((x,y)=>y.d.localeCompare(x.d)||y.id.localeCompare(x.id));
-  const T='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
-  const E='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+  const a=D.tx.filter(x=>mine(x)&&x.d.slice(0,7)===cm()&&(tab==='all'||x.t===tab)).sort((x,y)=>y.d.localeCompare(x.d)||y.id.localeCompare(x.id));
+  $('rh').textContent='Riwayat — '+mname(cm());
   const ed=adm?editId:null;
   if(ed&&!D.tx.some(x=>x.id===ed)){editId=null;draft=null}
   if(ed&&editId&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rows .er'))return;
-  const row=x=>x.id===editId&&adm?'<tr class="er"><td colspan="4"><div class="f"><label>Tanggal<input type="date" id="ed"></label><label>Jumlah (Rp)<input id="ea" inputmode="numeric"></label><label>Keterangan<input id="ek"></label><div class="eb"><button id="es" class="in">Simpan</button><button id="ec" class="ghost">Batal</button></div><div class="msg" id="me"></div></div></td></tr>':'<tr><td>'+dfmt(x.d)+'</td><td class="k">'+esc(x.k)+'</td><td class="a '+(x.t==='in'?'p':'m')+'">'+(x.t==='in'?'+':'−')+rp(x.a)+'</td>'+(adm?'<td class="actc"><div class="act"><button class="edt" data-id="'+x.id+'" aria-label="Edit">'+E+'</button><button class="del'+(pend===x.id?' q':'')+'" data-id="'+x.id+'" aria-label="Hapus">'+(pend===x.id?'Yakin hapus?':T)+'</button></div></td>':'<td></td>')+'</tr>';
-  $('rows').innerHTML=a.length?a.map(row).join(''):'<tr><td colspan="4">Belum ada transaksi.</td></tr>';
-  if(editId&&adm&&$('ed')){$('ed').value=draft.d;$('ea').value=draft.a;$('ek').value=draft.k}
+  const n=Math.max(1,Math.ceil(a.length/PG));if(page>n)page=n;if(page<1)page=1;
+  $('rows').innerHTML=a.length?a.slice((page-1)*PG,page*PG).map(x=>trow(x,adm)).join(''):'<tr><td colspan="4">Belum ada transaksi bulan ini.</td></tr>';
+  pager('pg',page,n);fillEdit();
   document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('hide',!adm));
   document.querySelectorAll('#rows td:last-child').forEach(e=>{if(!adm)e.classList.add('hide')});
 }
+function listD(){
+  const adm=role==='admin',mm=pm().filter(k=>D.tx.some(x=>mine(x)&&x.d.slice(0,7)===k));
+  $('rrows').innerHTML=mm.length?mm.map(k=>{const g=D.tx.filter(x=>mine(x)&&x.d.slice(0,7)===k),i=sum(g,'in'),o=sum(g,'out');return'<tr><td>'+mname(k)+'</td><td class="a p">'+rp(i)+'</td><td class="a m">'+rp(o)+'</td><td class="a '+(i-o<0?'m':'p')+'">'+rp(i-o)+'</td><td><button class="rl" data-m="'+k+'">Rincian</button></td></tr>'}).join(''):'<tr><td colspan="5">Belum ada data 3 bulan terakhir.</td></tr>';
+  if(rm&&!mm.includes(rm)){rm=null;rpage=1}
+  $('rdet').classList.toggle('hide',!rm);
+  if(!rm)return;
+  const a=D.tx.filter(x=>mine(x)&&x.d.slice(0,7)===rm).sort((x,y)=>y.d.localeCompare(x.d)||y.id.localeCompare(x.id));
+  $('rdh').textContent='Rincian '+mname(rm);
+  if(editId&&adm&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rdrows .er'))return;
+  const n=Math.max(1,Math.ceil(a.length/PG));if(rpage>n)rpage=n;if(rpage<1)rpage=1;
+  $('rdrows').innerHTML=a.slice((rpage-1)*PG,rpage*PG).map(x=>trow(x,adm)).join('');
+  pager('rpg',rpage,n);fillEdit();
+  document.querySelectorAll('#rdrows td:last-child').forEach(e=>{if(!adm)e.classList.add('hide')});
+}
+function lists(){list();listD()}
 function render(){
   const all=D.tx.filter(mine),f=filt(),i=sum(f,'in'),o=sum(f,'out'),s=i-o;
   document.querySelectorAll('.own').forEach(e=>e.textContent=cur());$('w1').textContent=D.owner;$('w2').textContent=D.owner2;$('w1').classList.toggle('on',who==='1');$('w2').classList.toggle('on',who==='2');$('hi').textContent='Catat pemasukan — '+cur();$('ho').textContent='Catat pengeluaran — '+cur();
@@ -150,9 +178,10 @@ function render(){
   $('pdf').textContent=per==='all'?'Unduh PDF (semua bulan)':'Unduh PDF '+mname(per);
   $('forms').classList.toggle('hide',role!=='admin');
   $('st').textContent=fstatus;
-  list();
+  lists();
 }
-function setWho(w){who=w;per='all';pend=null;editId=null;draft=null;try{sessionStorage.setItem('who',w)}catch(e){}render()}
+function setF(f){$('forms').dataset.f=f;$('ft1').classList.toggle('on',f==='in');$('ft2').classList.toggle('on',f==='out')}
+function setWho(w){who=w;per='all';page=1;rm=null;rpage=1;pend=null;editId=null;draft=null;try{sessionStorage.setItem('who',w)}catch(e){}render()}
 function exportJson(){
   if(!ready){show('mx','Data belum selesai dimuat, tunggu sebentar.');return}
   try{
@@ -219,21 +248,25 @@ function init(){
   $('ba').onclick=()=>{$('pinbox').classList.remove('hide');$('pin').focus()};
   const go=async()=>{if(db&&!ready){show('lmsg','Memuat data, coba sebentar lagi.');return}try{const h=await sha($('pin').value);if(h===(D.pin||DEFPIN))enter('admin');else show('lmsg','PIN salah. Coba lagi.')}catch(e){show('lmsg','Peramban ini tidak bisa memeriksa PIN (SHA-256 tidak tersedia).')}};
   $('bp').onclick=go;$('pin').onkeydown=e=>{if(e.key==='Enter')go()};
-  $('out').onclick=()=>{role=null;pend=null;editId=null;draft=null;try{sessionStorage.removeItem('role')}catch(e){}$('pin').value='';$('pinbox').classList.add('hide');show('lmsg','');view()};
+  $('out').onclick=()=>{role=null;pend=null;editId=null;draft=null;rm=null;try{sessionStorage.removeItem('role')}catch(e){}$('pin').value='';$('pinbox').classList.add('hide');show('lmsg','');view()};
   $('di').value=$('do').value=today();
   ['ai','ao'].forEach(id=>$(id).oninput=e=>{const n=digits(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):''});
   $('si').onclick=()=>add('in');$('so').onclick=()=>add('out');
   $('per').onchange=e=>{per=e.target.value;pend=null;editId=null;draft=null;render()};
-  $('pdf').onclick=makePdf;$('bx').onclick=exportJson;$('bi').onclick=importJson;$('w1').onclick=()=>setWho('1');$('w2').onclick=()=>setWho('2');
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;pend=null;editId=null;draft=null;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));list()});
-  $('rows').onclick=e=>{
+  $('pdf').onclick=makePdf;$('bx').onclick=exportJson;$('bi').onclick=importJson;$('pg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;page+=b.dataset.pg==='next'?1:-1;pend=null;editId=null;draft=null;list()};
+  $('rpg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;rpage+=b.dataset.pg==='next'?1:-1;pend=null;editId=null;draft=null;listD()};
+  $('rrows').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;rm=b.dataset.m;rpage=1;pend=null;editId=null;draft=null;listD();$('rdet').scrollIntoView&&$('rdet').scrollIntoView({block:'nearest'})};
+  $('rclose').onclick=()=>{rm=null;rpage=1;editId=null;draft=null;pend=null;listD()};
+  $('ft1').onclick=()=>setF('in');$('ft2').onclick=()=>setF('out');$('w1').onclick=()=>setWho('1');$('w2').onclick=()=>setWho('2');
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;page=1;pend=null;editId=null;draft=null;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));list()});
+  $('rows').onclick=$('rdrows').onclick=e=>{
     if(role!=='admin')return;
     const b=e.target.closest('.del');if(b){del(b.dataset.id);return}
     const g=e.target.closest('.edt');if(g){startEdit(g.dataset.id);return}
     if(e.target.closest('#es')){saveEdit();return}
-    if(e.target.closest('#ec')){editId=null;draft=null;list()}
+    if(e.target.closest('#ec')){editId=null;draft=null;lists()}
   };
-  $('rows').oninput=e=>{if(!draft)return;const t=e.target;if(t.id==='ed')draft.d=t.value;if(t.id==='ea'){const n=digits(t.value);t.value=n?n.toLocaleString('id-ID'):'';draft.a=t.value}if(t.id==='ek')draft.k=t.value};
+  $('rows').oninput=$('rdrows').oninput=e=>{if(!draft)return;const t=e.target;if(t.id==='ed')draft.d=t.value;if(t.id==='ea'){const n=digits(t.value);t.value=n?n.toLocaleString('id-ID'):'';draft.a=t.value}if(t.id==='ek')draft.k=t.value};
   $('bn').onclick=async()=>{const v=$('nm').value.trim(),v2=$('nm2').value.trim();if(!v||!v2){show('mn','Kedua nama tidak boleh kosong.');return}await wr('mn',x=>{x.owner=v;x.owner2=v2})};
   $('bq').onclick=async()=>{const v=$('np').value;if(v.length<4){show('mq','PIN minimal 4 karakter.');return}
     let h;try{h=await sha(v)}catch(e){show('mq','Peramban ini tidak bisa membuat hash PIN.');return}
