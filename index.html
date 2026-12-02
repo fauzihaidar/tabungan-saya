@@ -61,7 +61,7 @@ small,.note{color:var(--mut);font-size:.85rem}
 <section class="card fin"><h2 id="hi">Catat pemasukan</h2><div class="f"><label>Tanggal<input type="date" id="di"></label><label>Jumlah (Rp)<input id="ai" inputmode="numeric" placeholder="0"></label><label>Keterangan<input id="ki" placeholder="Contoh: gaji"></label><button class="in" id="si">Simpan</button></div><div class="msg" id="mi"></div></section>
 <section class="card fout"><h2 id="ho">Catat pengeluaran</h2><div class="f"><label>Tanggal<input type="date" id="do"></label><label>Jumlah (Rp)<input id="ao" inputmode="numeric" placeholder="0"></label><label>Keterangan<input id="ko" placeholder="Contoh: belanja"></label><button class="out" id="so">Simpan</button></div><div class="msg" id="mo"></div></section>
 </div>
-<section class="card"><h2 id="rh">Riwayat</h2>
+<section class="card"><h2 id="rh">Riwayat</h2><p class="note" id="rr" style="margin:-6px 0 10px"></p>
 <div class="tabs"><button data-t="all" class="on">Semua</button><button data-t="in">Pemasukan</button><button data-t="out">Pengeluaran</button></div>
 <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="a">Jumlah</th><th class="adm">Action</th></tr></thead><tbody id="rows"></tbody></table></div><div id="pg" class="pg hide"></div>
 <div class="msg" id="hmsg"></div><p class="note" id="st"></p></section>
@@ -82,7 +82,7 @@ let D={owner:'Fauzi',owner2:'Ayu',tx:[]},db=null,ready=false,who='1';
 try{who=sessionStorage.getItem('who')==='2'?'2':'1'}catch(e){}
 const cur=()=>who==='2'?D.owner2:D.owner,mine=x=>(x.w||'1')===who;
 let role=null;try{role=sessionStorage.getItem('role')}catch(e){}
-let per='all',tab='all',pend=null,editId=null,draft=null,page=1,rm=null,rpage=1;const PG=10,cm=()=>today().slice(0,7),pm=()=>[1,2,3].map(i=>{const t=new Date(+cm().slice(0,4),+cm().slice(5)-1-i,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')});
+let per='all',tab='all',pend=null,editId=null,draft=null,page=1,rm=null,rpage=1;const PG=10,cm=()=>today().slice(0,7),h30=()=>{const t=new Date();t.setDate(t.getDate()-30);return t.toLocaleDateString('sv-SE')},pm=()=>[1,2,3].map(i=>{const t=new Date(+cm().slice(0,4),+cm().slice(5)-1-i,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')});
 const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const mname=k=>BLN[+k.slice(5,7)-1]+' '+k.slice(0,4);
 const rp=n=>(n<0?'−Rp ':'Rp ')+Math.abs(n).toLocaleString('id-ID');
@@ -141,13 +141,13 @@ function pager(id,p,n,on){const e=$(id);e.classList.toggle('hide',n<=1);e.innerH
 function fillEdit(){if(editId&&draft&&$('ed')){$('ed').value=draft.d;$('ea').value=draft.a;$('ek').value=draft.k}}
 function list(){
   const adm=role==='admin';
-  const a=D.tx.filter(x=>mine(x)&&x.d.slice(0,7)===cm()&&(tab==='all'||x.t===tab)).sort((x,y)=>y.d.localeCompare(x.d)||y.id.localeCompare(x.id));
-  $('rh').textContent='Riwayat — '+mname(cm());
+  const a=D.tx.filter(x=>mine(x)&&x.d>=h30()&&(tab==='all'||x.t===tab)).sort((x,y)=>y.d.localeCompare(x.d)||y.id.localeCompare(x.id));
+  $('rh').textContent='Riwayat 30 hari terakhir';$('rr').textContent=dfmt(h30())+' – '+dfmt(today());
   const ed=adm?editId:null;
   if(ed&&!D.tx.some(x=>x.id===ed)){editId=null;draft=null}
   if(ed&&editId&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rows .er'))return;
   const n=Math.max(1,Math.ceil(a.length/PG));if(page>n)page=n;if(page<1)page=1;
-  $('rows').innerHTML=a.length?a.slice((page-1)*PG,page*PG).map(x=>trow(x,adm)).join(''):'<tr><td colspan="4">Belum ada transaksi bulan ini.</td></tr>';
+  $('rows').innerHTML=a.length?a.slice((page-1)*PG,page*PG).map(x=>trow(x,adm)).join(''):'<tr><td colspan="4">Belum ada transaksi dalam 30 hari terakhir.</td></tr>';
   pager('pg',page,n);fillEdit();
   document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('hide',!adm));
   document.querySelectorAll('#rows td:last-child').forEach(e=>{if(!adm)e.classList.add('hide')});
